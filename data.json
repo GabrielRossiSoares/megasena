@@ -1,7 +1,253 @@
 {
-  "generatedAt": "2026-11-27T09:14:55.736Z",
-  "total": 3091,
+  "generatedAt": "2026-12-28T14:26:34.200Z",
+  "total": 3099,
+  "lastCheckedAt": "2026-12-28T14:40:28.547Z",
+  "latestConcurso": 3099,
   "results": [
+    {
+      "concurso": 3099,
+      "data": "15/12/2026",
+      "dezenas": [
+        28,
+        30,
+        33,
+        43,
+        51,
+        57
+      ],
+      "dataProximoConcurso": "01/01/2027",
+      "ganhadores": 1,
+      "premio": 15317036.35,
+      "acumulado": false,
+      "premioTotalSena": 15317036.35,
+      "arrecadacao": 35925480,
+      "acumuladoProx": 198928671.22,
+      "estimativaProx": 1000000000,
+      "quina": {
+        "ganhadores": 18,
+        "premio": 58231.21
+      },
+      "quadra": {
+        "ganhadores": 1883,
+        "premio": 795.2
+      },
+      "cidades": [
+        {
+          "municipio": "CAMPO GRANDE",
+          "uf": "MS",
+          "ganhadores": 1
+        }
+      ]
+    },
+    {
+      "concurso": 3098,
+      "data": "13/12/2026",
+      "dezenas": [
+        14,
+        16,
+        25,
+        33,
+        34,
+        35
+      ],
+      "dataProximoConcurso": "15/12/2026",
+      "ganhadores": 0,
+      "premio": 0,
+      "acumulado": true,
+      "premioTotalSena": 0,
+      "arrecadacao": 38844918,
+      "acumuladoProx": 11124389.14,
+      "estimativaProx": 16000000,
+      "quina": {
+        "ganhadores": 42,
+        "premio": 26984.27
+      },
+      "quadra": {
+        "ganhadores": 2504,
+        "premio": 646.58
+      },
+      "cidades": []
+    },
+    {
+      "concurso": 3097,
+      "data": "10/12/2026",
+      "dezenas": [
+        8,
+        12,
+        33,
+        37,
+        39,
+        60
+      ],
+      "dataProximoConcurso": "13/12/2026",
+      "ganhadores": 0,
+      "premio": 0,
+      "acumulado": true,
+      "premioTotalSena": 0,
+      "arrecadacao": 28946130,
+      "acumuladoProx": 6591031.84,
+      "estimativaProx": 12000000,
+      "quina": {
+        "ganhadores": 38,
+        "premio": 23349.62
+      },
+      "quadra": {
+        "ganhadores": 2382,
+        "premio": 532.13
+      },
+      "cidades": []
+    },
+    {
+      "concurso": 3096,
+      "data": "08/12/2026",
+      "dezenas": [
+        28,
+        30,
+        36,
+        44,
+        53,
+        59
+      ],
+      "dataProximoConcurso": "10/12/2026",
+      "ganhadores": 0,
+      "premio": 0,
+      "acumulado": true,
+      "premioTotalSena": 0,
+      "arrecadacao": 24809064,
+      "acumuladoProx": 3041888.95,
+      "estimativaProx": 7000000,
+      "quina": {
+        "ganhadores": 15,
+        "premio": 50698.15
+      },
+      "quadra": {
+        "ganhadores": 1350,
+        "premio": 804.73
+      },
+      "cidades": []
+    },
+    {
+      "concurso": 3095,
+      "data": "06/12/2026",
+      "dezenas": [
+        33,
+        36,
+        44,
+        46,
+        47,
+        60
+      ],
+      "dataProximoConcurso": "08/12/2026",
+      "ganhadores": 1,
+      "premio": 128180747.88,
+      "acumulado": false,
+      "premioTotalSena": 128180747.88,
+      "arrecadacao": 85405572,
+      "acumuladoProx": 0,
+      "estimativaProx": 3500000,
+      "quina": {
+        "ganhadores": 68,
+        "premio": 38499.07
+      },
+      "quadra": {
+        "ganhadores": 4579,
+        "premio": 816.75
+      },
+      "cidades": [
+        {
+          "municipio": "BREJO SANTO",
+          "uf": "CE",
+          "ganhadores": 1
+        }
+      ]
+    },
+    {
+      "concurso": 3094,
+      "data": "03/12/2026",
+      "dezenas": [
+        1,
+        9,
+        17,
+        22,
+        28,
+        53
+      ],
+      "dataProximoConcurso": "06/12/2026",
+      "ganhadores": 0,
+      "premio": 0,
+      "acumulado": true,
+      "premioTotalSena": 0,
+      "arrecadacao": 65006334,
+      "acumuladoProx": 117708999.9,
+      "estimativaProx": 130000000,
+      "quina": {
+        "ganhadores": 98,
+        "premio": 20333.05
+      },
+      "quadra": {
+        "ganhadores": 5748,
+        "premio": 495.23
+      },
+      "cidades": []
+    },
+    {
+      "concurso": 3093,
+      "data": "01/12/2026",
+      "dezenas": [
+        9,
+        11,
+        20,
+        32,
+        40,
+        49
+      ],
+      "dataProximoConcurso": "03/12/2026",
+      "ganhadores": 0,
+      "premio": 0,
+      "acumulado": true,
+      "premioTotalSena": 0,
+      "arrecadacao": 61565502,
+      "acumuladoProx": 87404896.62,
+      "estimativaProx": 96000000,
+      "quina": {
+        "ganhadores": 68,
+        "premio": 27752.46
+      },
+      "quadra": {
+        "ganhadores": 3659,
+        "premio": 736.8
+      },
+      "cidades": []
+    },
+    {
+      "concurso": 3092,
+      "data": "29/11/2026",
+      "dezenas": [
+        3,
+        29,
+        30,
+        39,
+        44,
+        51
+      ],
+      "dataProximoConcurso": "01/12/2026",
+      "ganhadores": 0,
+      "premio": 0,
+      "acumulado": true,
+      "premioTotalSena": 0,
+      "arrecadacao": 60537774,
+      "acumuladoProx": 79856227.29,
+      "estimativaProx": 88000000,
+      "quina": {
+        "ganhadores": 46,
+        "premio": 40340.53
+      },
+      "quadra": {
+        "ganhadores": 3240,
+        "premio": 818.19
+      },
+      "cidades": []
+    },
     {
       "concurso": 3091,
       "data": "26/11/2026",
@@ -13,6 +259,7 @@
         28,
         37
       ],
+      "dataProximoConcurso": "29/11/2026",
       "ganhadores": 0,
       "premio": 0,
       "acumulado": true,
@@ -41,6 +288,7 @@
         47,
         57
       ],
+      "dataProximoConcurso": "26/11/2026",
       "ganhadores": 0,
       "premio": 0,
       "acumulado": true,
@@ -69,6 +317,7 @@
         58,
         59
       ],
+      "dataProximoConcurso": "24/11/2026",
       "ganhadores": 0,
       "premio": 0,
       "acumulado": true,
@@ -97,6 +346,7 @@
         34,
         44
       ],
+      "dataProximoConcurso": "22/11/2026",
       "ganhadores": 0,
       "premio": 0,
       "acumulado": true,
@@ -125,6 +375,7 @@
         48,
         50
       ],
+      "dataProximoConcurso": "19/11/2026",
       "ganhadores": 0,
       "premio": 0,
       "acumulado": true,
@@ -153,6 +404,7 @@
         43,
         46
       ],
+      "dataProximoConcurso": "17/11/2026",
       "ganhadores": 0,
       "premio": 0,
       "acumulado": true,
@@ -181,6 +433,7 @@
         39,
         59
       ],
+      "dataProximoConcurso": "15/11/2026",
       "ganhadores": 0,
       "premio": 0,
       "acumulado": true,
@@ -209,6 +462,7 @@
         31,
         37
       ],
+      "dataProximoConcurso": "12/11/2026",
       "ganhadores": 1,
       "premio": 3287949.91,
       "acumulado": false,
@@ -243,6 +497,7 @@
         46,
         54
       ],
+      "dataProximoConcurso": "10/11/2026",
       "ganhadores": 1,
       "premio": 59526903.72,
       "acumulado": false,
@@ -277,6 +532,7 @@
         38,
         44
       ],
+      "dataProximoConcurso": "08/11/2026",
       "ganhadores": 0,
       "premio": 0,
       "acumulado": true,
@@ -305,6 +561,7 @@
         57,
         59
       ],
+      "dataProximoConcurso": "06/11/2026",
       "ganhadores": 0,
       "premio": 0,
       "acumulado": true,
@@ -333,6 +590,7 @@
         39,
         58
       ],
+      "dataProximoConcurso": "04/11/2026",
       "ganhadores": 0,
       "premio": 0,
       "acumulado": true,
@@ -361,6 +619,7 @@
         41,
         59
       ],
+      "dataProximoConcurso": "01/11/2026",
       "ganhadores": 0,
       "premio": 0,
       "acumulado": true,
@@ -389,6 +648,7 @@
         34,
         36
       ],
+      "dataProximoConcurso": "30/10/2026",
       "ganhadores": 0,
       "premio": 0,
       "acumulado": true,
@@ -417,6 +677,7 @@
         35,
         40
       ],
+      "dataProximoConcurso": "29/10/2026",
       "ganhadores": 1,
       "premio": 324898791.61,
       "acumulado": false,
@@ -451,6 +712,7 @@
         49,
         57
       ],
+      "dataProximoConcurso": "28/10/2026",
       "ganhadores": 0,
       "premio": 0,
       "acumulado": true,
@@ -479,6 +741,7 @@
         36,
         55
       ],
+      "dataProximoConcurso": "27/10/2026",
       "ganhadores": 0,
       "premio": 0,
       "acumulado": true,
@@ -507,6 +770,7 @@
         39,
         57
       ],
+      "dataProximoConcurso": "26/10/2026",
       "ganhadores": 0,
       "premio": 0,
       "acumulado": true,
@@ -535,6 +799,7 @@
         41,
         58
       ],
+      "dataProximoConcurso": "24/10/2026",
       "ganhadores": 0,
       "premio": 0,
       "acumulado": true,
@@ -563,6 +828,7 @@
         31,
         40
       ],
+      "dataProximoConcurso": "22/10/2026",
       "ganhadores": 0,
       "premio": 0,
       "acumulado": true,
@@ -591,6 +857,7 @@
         51,
         52
       ],
+      "dataProximoConcurso": "20/10/2026",
       "ganhadores": 0,
       "premio": 0,
       "acumulado": true,
@@ -619,6 +886,7 @@
         54,
         60
       ],
+      "dataProximoConcurso": "18/10/2026",
       "ganhadores": 0,
       "premio": 0,
       "acumulado": true,
@@ -647,6 +915,7 @@
         47,
         57
       ],
+      "dataProximoConcurso": "14/10/2026",
       "ganhadores": 0,
       "premio": 0,
       "acumulado": true,
@@ -675,6 +944,7 @@
         43,
         57
       ],
+      "dataProximoConcurso": "11/10/2026",
       "ganhadores": 0,
       "premio": 0,
       "acumulado": true,
@@ -703,6 +973,7 @@
         41,
         52
       ],
+      "dataProximoConcurso": "08/10/2026",
       "ganhadores": 0,
       "premio": 0,
       "acumulado": true,
@@ -731,6 +1002,7 @@
         28,
         48
       ],
+      "dataProximoConcurso": "06/10/2026",
       "ganhadores": 0,
       "premio": 0,
       "acumulado": true,
@@ -759,6 +1031,7 @@
         50,
         53
       ],
+      "dataProximoConcurso": "03/10/2026",
       "ganhadores": 0,
       "premio": 0,
       "acumulado": true,
@@ -787,6 +1060,7 @@
         27,
         48
       ],
+      "dataProximoConcurso": "01/10/2026",
       "ganhadores": 0,
       "premio": 0,
       "acumulado": true,
@@ -815,6 +1089,7 @@
         43,
         48
       ],
+      "dataProximoConcurso": "29/09/2026",
       "ganhadores": 0,
       "premio": 0,
       "acumulado": true,
@@ -843,6 +1118,7 @@
         18,
         38
       ],
+      "dataProximoConcurso": "27/09/2026",
       "ganhadores": 0,
       "premio": 0,
       "acumulado": true,
@@ -871,6 +1147,7 @@
         47,
         55
       ],
+      "dataProximoConcurso": "24/09/2026",
       "ganhadores": 0,
       "premio": 0,
       "acumulado": true,
@@ -899,6 +1176,7 @@
         37,
         38
       ],
+      "dataProximoConcurso": "22/09/2026",
       "ganhadores": 0,
       "premio": 0,
       "acumulado": true,
@@ -927,6 +1205,7 @@
         33,
         35
       ],
+      "dataProximoConcurso": "20/09/2026",
       "ganhadores": 1,
       "premio": 101970706.13,
       "acumulado": false,
@@ -961,6 +1240,7 @@
         57,
         60
       ],
+      "dataProximoConcurso": "17/09/2026",
       "ganhadores": 0,
       "premio": 0,
       "acumulado": true,
@@ -989,6 +1269,7 @@
         48,
         53
       ],
+      "dataProximoConcurso": "15/09/2026",
       "ganhadores": 0,
       "premio": 0,
       "acumulado": true,
@@ -1017,6 +1298,7 @@
         51,
         56
       ],
+      "dataProximoConcurso": "13/09/2026",
       "ganhadores": 0,
       "premio": 0,
       "acumulado": true,
@@ -1045,6 +1327,7 @@
         48,
         49
       ],
+      "dataProximoConcurso": "10/09/2026",
       "ganhadores": 0,
       "premio": 0,
       "acumulado": true,
@@ -1073,6 +1356,7 @@
         47,
         58
       ],
+      "dataProximoConcurso": "08/09/2026",
       "ganhadores": 0,
       "premio": 0,
       "acumulado": true,
@@ -1101,6 +1385,7 @@
         39,
         51
       ],
+      "dataProximoConcurso": "06/09/2026",
       "ganhadores": 0,
       "premio": 0,
       "acumulado": true,
@@ -1129,6 +1414,7 @@
         48,
         60
       ],
+      "dataProximoConcurso": "03/09/2026",
       "ganhadores": 0,
       "premio": 0,
       "acumulado": true,
@@ -1157,6 +1443,7 @@
         38,
         48
       ],
+      "dataProximoConcurso": "01/09/2026",
       "ganhadores": 0,
       "premio": 0,
       "acumulado": true,
@@ -1185,6 +1472,7 @@
         49,
         55
       ],
+      "dataProximoConcurso": "30/08/2026",
       "ganhadores": 0,
       "premio": 0,
       "acumulado": true,
@@ -1213,6 +1501,7 @@
         53,
         55
       ],
+      "dataProximoConcurso": "27/08/2026",
       "ganhadores": 0,
       "premio": 0,
       "acumulado": true,
@@ -1241,6 +1530,7 @@
         44,
         50
       ],
+      "dataProximoConcurso": "25/08/2026",
       "ganhadores": 1,
       "premio": 57261598.1,
       "acumulado": false,
@@ -1275,6 +1565,7 @@
         31,
         58
       ],
+      "dataProximoConcurso": "23/08/2026",
       "ganhadores": 0,
       "premio": 0,
       "acumulado": true,
@@ -1303,6 +1594,7 @@
         36,
         52
       ],
+      "dataProximoConcurso": "20/08/2026",
       "ganhadores": 0,
       "premio": 0,
       "acumulado": true,
@@ -1331,6 +1623,7 @@
         43,
         57
       ],
+      "dataProximoConcurso": "18/08/2026",
       "ganhadores": 0,
       "premio": 0,
       "acumulado": true,
@@ -1359,6 +1652,7 @@
         55,
         58
       ],
+      "dataProximoConcurso": "16/08/2026",
       "ganhadores": 0,
       "premio": 0,
       "acumulado": true,
@@ -1387,6 +1681,7 @@
         42,
         53
       ],
+      "dataProximoConcurso": "13/08/2026",
       "ganhadores": 1,
       "premio": 3077413.08,
       "acumulado": false,
@@ -1421,6 +1716,7 @@
         40,
         53
       ],
+      "dataProximoConcurso": "11/08/2026",
       "ganhadores": 1,
       "premio": 164895645.5,
       "acumulado": false,
@@ -1455,6 +1751,7 @@
         43,
         54
       ],
+      "dataProximoConcurso": "09/08/2026",
       "ganhadores": 0,
       "premio": 0,
       "acumulado": true,
@@ -1483,6 +1780,7 @@
         49,
         54
       ],
+      "dataProximoConcurso": "06/08/2026",
       "ganhadores": 0,
       "premio": 0,
       "acumulado": true,
@@ -1511,6 +1809,7 @@
         53,
         58
       ],
+      "dataProximoConcurso": "04/08/2026",
       "ganhadores": 0,
       "premio": 0,
       "acumulado": true,
@@ -1539,6 +1838,7 @@
         46,
         50
       ],
+      "dataProximoConcurso": "02/08/2026",
       "ganhadores": 0,
       "premio": 0,
       "acumulado": true,
@@ -1567,6 +1867,7 @@
         51,
         54
       ],
+      "dataProximoConcurso": "30/07/2026",
       "ganhadores": 0,
       "premio": 0,
       "acumulado": true,
@@ -1595,6 +1896,7 @@
         43,
         50
       ],
+      "dataProximoConcurso": "28/07/2026",
       "ganhadores": 0,
       "premio": 0,
       "acumulado": true,
@@ -1623,6 +1925,7 @@
         56,
         59
       ],
+      "dataProximoConcurso": "26/07/2026",
       "ganhadores": 0,
       "premio": 0,
       "acumulado": true,
@@ -1651,6 +1954,7 @@
         39,
         60
       ],
+      "dataProximoConcurso": "23/07/2026",
       "ganhadores": 0,
       "premio": 0,
       "acumulado": true,
@@ -1679,6 +1983,7 @@
         55,
         58
       ],
+      "dataProximoConcurso": "21/07/2026",
       "ganhadores": 0,
       "premio": 0,
       "acumulado": true,
@@ -1707,6 +2012,7 @@
         42,
         43
       ],
+      "dataProximoConcurso": "19/07/2026",
       "ganhadores": 0,
       "premio": 0,
       "acumulado": true,
@@ -1735,6 +2041,7 @@
         40,
         54
       ],
+      "dataProximoConcurso": "16/07/2026",
       "ganhadores": 0,
       "premio": 0,
       "acumulado": true,

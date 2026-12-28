@@ -23,4 +23,7 @@ test("normaliza a resposta atual da Caixa", () => {
 
 test("rejeita respostas sem seis dezenas", () => {
   assert.equal(normalize({ numero: 1, listaDezenas: ["01"] }), null);
+  assert.equal(normalize({ numero: 1, listaDezenas: [1, 1, 2, 3, 4, 5] }), null);
+  assert.equal(normalize({ numero: 1, listaDezenas: [1, 2, 3, 4, 5, 61] }), null);
+  assert.equal(normalize({ numero: 1, listaDezenas: [1, 2, 3, 4, 5, "x"] }), null);
 });

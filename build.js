@@ -33,10 +33,12 @@ function writeJSON(file, obj) {
   const lastConcurso = results[0]?.concurso ?? 0;
   const stats = calcStats(results);
 
-  // Usa o generatedAt do data.json canônico (só muda quando há concurso
-  // novo). Assim o build é determinístico e não gera commits-ruído.
+  // Preserva a data do conteúdo; a conferência oficial tem carimbo próprio.
+  // A publicação diária renova lastCheckedAt mesmo sem novos concursos.
   const dataOut = {
     generatedAt: raw.generatedAt || `concurso-${lastConcurso}`,
+    lastCheckedAt: raw.lastCheckedAt || null,
+    latestConcurso: raw.latestConcurso || null,
     total: results.length,
     lastConcurso,
     nextConcurso: lastConcurso + 1,
@@ -44,7 +46,7 @@ function writeJSON(file, obj) {
   };
 
   writeJSON(path.join(PUBLIC_DIR, "data.json"), dataOut);
-  writeJSON(path.join(PUBLIC_DIR, "stats.json"), stats);
+  writeJSON(path.join(PUBLIC_DIR, "stats.json"), { ...stats, lastConcurso });
 
   console.log(
     `✅ build: ${results.length} concursos (#${stats.firstConcurso} → #${lastConcurso}) → public/data.json + public/stats.json`,

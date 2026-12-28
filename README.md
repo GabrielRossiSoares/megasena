@@ -20,6 +20,10 @@ Usuários autenticados salvam apostas, jogos e histórico de sugestões de forma
 
 O robô roda automaticamente depois de cada sorteio (Ter/Qui/Sáb) e uma vez por dia, atualizando os dados e as estatísticas. As suas *Minhas Apostas* e *Meus Jogos* ficam salvos no seu navegador (localStorage).
 
+O robô só confirma a atualização depois de consultar a Caixa e recuperar todos os concursos faltantes, incluindo lacunas no histórico. Falhas de rede, HTTP ou respostas inválidas têm novas tentativas e diagnóstico nos logs. Se a consulta continuar falhando, o processo termina com erro e o workflow não publica uma atualização falsa; a base anterior é preservada.
+
+O cabeçalho separa a geração dos dados da última conferência oficial. “Conferido com a Caixa” significa que a base corresponde ao concurso confirmado naquela consulta, realizada há no máximo 26 horas (rotina diária mais margem). Depois disso mostra “Verificação antiga”; bases sem conferência mostram “Verificação pendente”. Uma falha de leitura ou de consulta no modo local mostra “Falha na atualização”, mantendo os resultados disponíveis. O status é reavaliado a cada minuto. A próxima data usa a informação oficial da Caixa quando disponível, incluindo concursos especiais.
+
 ### Enviar para o GitHub pela primeira vez
 
 ```bash

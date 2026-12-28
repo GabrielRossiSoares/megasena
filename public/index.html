@@ -12,6 +12,7 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
     <script src="./lottery.js"></script>
+    <script src="./data-status.js"></script>
     <style>
       :root {
         --bg: #080b14;
@@ -2011,6 +2012,9 @@
       // ── Supabase ──
       const SUPABASE_URL = "https://diyptbtsaqfjnucwakpn.supabase.co";
       const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_WS90FW35z-M4rTIMCTZ6Kw_ucQBel-c";
+      const authLinkParams = new URLSearchParams(window.location.hash.slice(1));
+      const recoveryRequested = authLinkParams.get("type") === "recovery";
+      const authLinkError = authLinkParams.get("error_code") || new URLSearchParams(window.location.search).get("error_code");
       const sb = supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
       let currentUser = null;
 
@@ -2029,31 +2033,50 @@
         showToast("Modo visitante: os dados ficam somente neste navegador.");
       }
 
+      function authErrorMessage(error) {
+        const code = error?.code;
+        if (code === "invalid_credentials" || error?.message === "Invalid login credentials") {
+          return "E-mail ou senha incorretos. Use 'Esqueci minha senha' para recuperar o acesso.";
+        }
+        if (code === "email_not_confirmed") return "Confirme seu e-mail antes de entrar. Verifique também a pasta de spam.";
+        if (code === "email_address_not_authorized") return "O serviço de e-mail não pode enviar para este endereço. O responsável pelo site precisa revisar o envio de recuperação.";
+        if (code === "otp_expired" || code === "flow_state_expired") return "O link expirou ou já foi usado. Solicite um novo em 'Esqueci minha senha'.";
+        if (code === "over_request_rate_limit" || code === "over_email_send_rate_limit" || error?.status === 429) {
+          return "Muitas tentativas. Aguarde alguns minutos antes de tentar novamente.";
+        }
+        if (error?.name === "AuthRetryableFetchError" || error instanceof TypeError) {
+          return "Não foi possível conectar ao serviço de acesso. Confira a conexão e tente novamente.";
+        }
+        return "Não foi possível concluir o acesso. Tente novamente ou use 'Esqueci minha senha'.";
+      }
+
       async function doAuth(mode) {
-        const email = document.getElementById("authEmail").value.trim();
+        const emailInput = document.getElementById("authEmail");
+        const email = emailInput.value.trim();
         const password = document.getElementById("authPass").value;
         const message = document.getElementById("authMsg");
         message.style.color = "var(--red)";
-        if (!email || password.length < 6) {
-          message.textContent = "Informe um e-mail válido e uma senha com pelo menos 6 caracteres.";
+        if (!email || !emailInput.checkValidity() || !password || (mode === "register" && password.length < 6)) {
+          message.textContent = "Informe um e-mail válido e sua senha (ao menos 6 caracteres para cadastrar).";
           return;
         }
         message.textContent = "Aguarde...";
-        const result = mode === "register"
-          ? await sb.auth.signUp({ email, password })
-          : await sb.auth.signInWithPassword({ email, password });
-        if (result.error) {
-          message.textContent = result.error.message === "Invalid login credentials"
-            ? "E-mail ou senha incorretos. Use 'Esqueci minha senha' para recuperar o acesso."
-            : result.error.message;
-          return;
+        try {
+          const result = mode === "register"
+            ? await sb.auth.signUp({ email, password })
+            : await sb.auth.signInWithPassword({ email, password });
+          if (result.error) throw result.error;
+          if (mode === "register" && !result.data.session) {
+            message.style.color = "var(--green)";
+            message.textContent = "Cadastro criado. Confirme o e-mail para entrar.";
+            return;
+          }
+          if (result.data.session) setAuthUI(result.data.session.user);
+          message.textContent = "";
+          document.getElementById("authPass").value = "";
+        } catch (error) {
+          message.textContent = authErrorMessage(error);
         }
-        if (mode === "register" && !result.data.session) {
-          message.style.color = "var(--green)";
-          message.textContent = "Cadastro criado. Confirme o e-mail para entrar.";
-          return;
-        }
-        message.textContent = "";
       }
 
       async function requestPasswordReset() {
@@ -2067,13 +2090,14 @@
         }
         message.textContent = "Enviando link de recuperação...";
         const redirectTo = `${window.location.origin}${window.location.pathname}`;
-        const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo });
-        if (error) {
-          message.textContent = error.message;
-          return;
+        try {
+          const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo });
+          if (error) throw error;
+          message.style.color = "var(--green)";
+          message.textContent = "Se a conta existir, o link para criar uma nova senha chegará por e-mail. Verifique também o spam e use o link mais recente.";
+        } catch (error) {
+          message.textContent = authErrorMessage(error);
         }
-        message.style.color = "var(--green)";
-        message.textContent = "Se a conta existir, o link para criar uma nova senha chegará por e-mail.";
       }
 
       function showResetPasswordModal() {
@@ -2096,11 +2120,15 @@
           return;
         }
         message.textContent = "Salvando nova senha...";
-        const { error } = await sb.auth.updateUser({ password });
-        if (error) {
-          message.textContent = error.message;
+        try {
+          const { error } = await sb.auth.updateUser({ password });
+          if (error) throw error;
+        } catch (error) {
+          message.textContent = authErrorMessage(error);
           return;
         }
+        document.getElementById("newPassword").value = "";
+        document.getElementById("confirmNewPassword").value = "";
         message.style.color = "var(--green)";
         message.textContent = "Senha atualizada com sucesso.";
         window.history.replaceState({}, document.title, window.location.pathname);
@@ -2129,22 +2157,36 @@
       }
 
       async function initAuth() {
-        const { data } = await sb.auth.getSession();
-        setAuthUI(data.session?.user || null);
-        const isRecoveryLink = new URLSearchParams(window.location.hash.slice(1)).get("type") === "recovery";
-        if (isRecoveryLink && data.session) showResetPasswordModal();
-        await reloadUserData();
+        let recovery = recoveryRequested;
+        // Registra antes de getSession e das consultas: o SDK pode emitir a
+        // recuperação durante a inicialização e limpar o hash da URL.
         sb.auth.onAuthStateChange((event, session) => {
           const nextUser = session?.user || null;
           if (event === "PASSWORD_RECOVERY") {
+            recovery = true;
             setAuthUI(nextUser);
             showResetPasswordModal();
             return;
           }
           if (nextUser?.id === currentUser?.id) return;
           setAuthUI(nextUser);
-          setTimeout(reloadUserData, 0);
+          setTimeout(() => reloadUserData().catch(() => showToast("Não foi possível carregar os jogos da conta. Tente novamente.")), 0);
         });
+        try {
+          const { data, error } = await sb.auth.getSession();
+          if (error) throw error;
+          setAuthUI(data.session?.user || null);
+          if (recovery && data.session) showResetPasswordModal();
+          if (authLinkError) document.getElementById("authMsg").textContent = authErrorMessage({ code: authLinkError });
+        } catch (error) {
+          setAuthUI(null);
+          document.getElementById("authMsg").textContent = authErrorMessage(error);
+        }
+        try {
+          await reloadUserData();
+        } catch (_) {
+          showToast("Não foi possível carregar os jogos da conta. Tente novamente.");
+        }
       }
 
       // ── localStorage keys (fallback) ──
@@ -2166,6 +2208,10 @@
       // ── NEXT DRAW ──
       const DDAYS = [2, 4, 6];
       function nextDraw(lc) {
+        const officialDate = CUR?.results?.[0]?.dataProximoConcurso;
+        if (/^\d{2}\/\d{2}\/\d{4}$/.test(officialDate || "")) {
+          return { num: Number(lc) + 1, date: `${officialDate} (data informada pela Caixa)`, cd: "Horário a confirmar" };
+        }
         const now = new Date();
         const brt = new Date(
           now.toLocaleString("en-US", { timeZone: "America/Sao_Paulo" }),
@@ -2374,7 +2420,7 @@
         renderApostasUI();
         const dt = new Date(lastUpdated);
         document.getElementById("uptime").textContent =
-          `${dt.toLocaleString("pt-BR")} · ${stats.total} concursos`;
+          `Dados: ${Number.isFinite(dt.getTime()) ? dt.toLocaleString("pt-BR") : "data desconhecida"} · ${stats.total} concursos · Conferência: ${data.lastCheckedAt ? new Date(data.lastCheckedAt).toLocaleString("pt-BR") : "pendente"}`;
       }
 
       // ── COUNTDOWN ──
@@ -3850,20 +3896,27 @@
       // static  = GitHub Pages (lê data.json/stats.json, atualiza via robô)
       // live    = servidor Node local rodando (SSE em tempo real)
       let LIVE = false;
+      let staticLoadFailed = false;
       function setStatus(mode) {
         const dot = document.getElementById("sdot"),
           txt = document.getElementById("stxt");
         if (!dot || !txt) return;
-        if (mode === "live") {
-          dot.classList.remove("off");
-          txt.textContent = "Ao vivo";
-        } else if (mode === "static") {
-          dot.classList.remove("off");
-          txt.textContent = "Atualizado";
-        } else {
+        if (mode === "reconnecting" && !CUR) {
           dot.classList.add("off");
           txt.textContent = "Reconectando...";
+          return;
         }
+        const status = DataStatus.assess(staticLoadFailed ? { ...CUR, updateError: true } : CUR);
+        dot.classList.toggle("off", !status.ok);
+        txt.textContent = status.text;
+        if (CUR) {
+          const generated = new Date(CUR.lastUpdated);
+          document.getElementById("uptime").textContent =
+            `Dados: ${CUR.lastUpdated && Number.isFinite(generated.getTime()) ? generated.toLocaleString("pt-BR") : "data desconhecida"} · ${CUR.results.length} concursos · Conferência: ${CUR.lastCheckedAt ? new Date(CUR.lastCheckedAt).toLocaleString("pt-BR") : "pendente"}`;
+        }
+        txt.title = status.ok
+          ? `Base conferida com a Caixa em ${new Date(CUR.lastCheckedAt).toLocaleString("pt-BR")}${LIVE ? " · conexão ao vivo" : ""}.`
+          : "Os dados continuam disponíveis. Consulte a data da última conferência; uma conexão ativa não garante dados recentes.";
       }
 
       // ── Carregamento estático (funciona sem servidor) ──
@@ -3873,20 +3926,30 @@
             fetch("./data.json", { cache: "no-store" }),
             fetch("./stats.json", { cache: "no-store" }),
           ]);
-          if (!dR.ok || !sR.ok) return false;
+          if (!dR.ok || !sR.ok) throw new Error("Falha ao carregar os dados");
           const d = await dR.json();
           const stats = await sR.json();
           const results = d.results || d;
-          if (!Array.isArray(results) || !results.length) return false;
+          if (!Array.isArray(results) || !results.length || stats.total !== results.length ||
+              (stats.lastConcurso != null && stats.lastConcurso !== results[0]?.concurso)) {
+            throw new Error("Arquivos de dados e estatísticas inconsistentes");
+          }
+          staticLoadFailed = false;
           renderAll({
             results,
             stats,
-            lastUpdated: d.generatedAt || new Date().toISOString(),
+            lastUpdated: d.generatedAt || null,
+            lastCheckedAt: d.lastCheckedAt,
+            latestConcurso: d.latestConcurso,
             lastConcurso: d.lastConcurso || results[0]?.concurso,
           });
           if (!LIVE) setStatus("static");
           return true;
         } catch (_) {
+          if (!LIVE) {
+            staticLoadFailed = true;
+            setStatus("static");
+          }
           return false;
         }
       }
@@ -3907,20 +3970,31 @@
         const es = new EventSource(`${SERVER_URL}/api/stream`);
         es.addEventListener("init", (e) => {
           LIVE = true;
-          setStatus("live");
+          staticLoadFailed = false;
           rD = 1000;
           renderAll(JSON.parse(e.data));
+          setStatus("live");
+        });
+        es.addEventListener("update-status", (e) => {
+          if (!CUR) return;
+          Object.assign(CUR, JSON.parse(e.data));
+          setStatus("live");
         });
         es.addEventListener("new-result", (e) => {
-          const { result, stats, lastUpdated, lastConcurso, nextConcurso } =
+          const { result, stats, lastUpdated, lastConcurso, nextConcurso, lastCheckedAt, latestConcurso } =
             JSON.parse(e.data);
           result._isNew = true;
           if (CUR) {
-            CUR.results = [result, ...CUR.results];
+            CUR.results = [result, ...CUR.results.filter((r) => r.concurso !== result.concurso)]
+              .sort((a, b) => b.concurso - a.concurso);
             CUR.stats = stats;
             CUR.lastUpdated = lastUpdated;
             CUR.lastConcurso = lastConcurso ?? nextConcurso - 1;
+            CUR.lastCheckedAt = lastCheckedAt;
+            CUR.latestConcurso = latestConcurso;
+            CUR.updateError = null;
             renderAll(CUR);
+            setStatus("live");
           }
           showToast(
             `🎉 Novo! #${result.concurso}: ${result.dezenas.map(fmt).join(" · ")}`,
@@ -3933,10 +4007,10 @@
         });
         es.onerror = () => {
           es.close();
+          LIVE = false;
           // Se já temos os dados estáticos (GitHub Pages), não adianta
           // insistir no SSE — ficamos no modo "Atualizado".
-          if (hasStatic) {
-            LIVE = false;
+          if (hasStatic && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") {
             setStatus("static");
             return;
           }
@@ -4124,6 +4198,7 @@
         connectSSE(hasStatic);
         // 3) No modo estático, re-checa novos concursos a cada 10 min
         setInterval(refreshStatic, 10 * 60 * 1000);
+        setInterval(() => setStatus(LIVE ? "live" : "static"), 60000);
       })();
     </script>
   </body>

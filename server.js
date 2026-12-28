@@ -5,6 +5,7 @@ const fs = require("fs");
 const path = require("path");
 const { normalize, saveDataAtomic, SENA_ODDS } = require("./caixa");
 const { calcStats } = require("./stats");
+const { synchronize } = require("./update");
 
 const app = express();
 const PORT = 3000;
@@ -16,7 +17,7 @@ app.use(cors());
 app.use(express.json());
 app.use(express.static(path.join(__dirname, "public")));
 
-let cache = { results: [], lastConcurso: 0, lastUpdated: null };
+let cache = { results: [], lastConcurso: 0, lastUpdated: null, lastCheckedAt: null, latestConcurso: null, updateError: null };
 const SSE_CLIENTS = new Set();
 
 // Seed removido. Os dados vêm do data.json.
@@ -105,104 +106,70 @@ function broadcast(event, data) {
   SSE_CLIENTS.forEach((res) => res.write(msg));
 }
 
-// ---- Fetch de um concurso especifico ---------------------------------
-async function fetchConcurso(n) {
-  const url = n
-    ? `https://servicebus2.caixa.gov.br/portaldeloterias/api/megasena/${n}`
-    : `https://servicebus2.caixa.gov.br/portaldeloterias/api/megasena`;
-  try {
-    const r = await fetch(url, {
-      timeout: 8000,
-      headers: { "User-Agent": "Mozilla/5.0", Accept: "application/json" },
-    });
-    if (!r.ok) return null;
-    return normalize(await r.json());
-  } catch (_) {
-    return null;
-  }
+// Uma consulta por vez, com a mesma validação e recuperação usada pelo robô.
+let polling = false;
+function snapshot() {
+  return { ...cache, stats: getStats(), nextConcurso: cache.lastConcurso + 1 };
 }
-
-// ---- Poll por novos concursos (com preenchimento de lacunas) ---------
 async function poll() {
-  console.log(
-    `[${new Date().toLocaleTimeString("pt-BR")}] Verificando novidades (atual #${cache.lastConcurso})...`,
-  );
+  if (polling) return;
+  polling = true;
   try {
-    // 1) Descobre o ultimo concurso REAL disponivel (endpoint sem numero)
-    const latest = await fetchConcurso(null);
-    if (!latest || !latest.concurso) {
-      console.log("  API indisponivel.");
-      return;
-    }
-    if (latest.concurso <= cache.lastConcurso) {
-      console.log("  Sem novidades.");
-      return;
-    }
-
-    // 2) Busca TODOS os concursos faltantes entre o cache e o mais recente.
-    //    Assim, se a Caixa publicar #3026 e #3027 entre dois polls, ou se um
-    //    numero foi pulado, nada fica para tras.
-    const novos = [];
-    for (let n = cache.lastConcurso + 1; n <= latest.concurso; n++) {
-      const rec = n === latest.concurso ? latest : await fetchConcurso(n);
-      if (rec && rec.concurso) {
-        novos.push(rec);
-        console.log(`✅ Novo: #${rec.concurso} — ${rec.dezenas.join(" ")}`);
-      } else {
-        console.warn(`  ⚠️  Nao consegui buscar #${n} agora (tento no proximo poll).`);
-        break; // nao pula buracos: retoma daqui no proximo ciclo
-      }
-    }
-
-    if (novos.length === 0) return;
-
-    cache.results = mergeResults(cache.results, novos);
-    cache.lastConcurso = cache.results[0].concurso;
-    cache.lastUpdated = new Date().toISOString();
-
-    // 3) Persiste de forma atomica (tmp + rename)
-    try {
-      saveDataAtomic(DATA_FILE, cache.results);
-    } catch (e) {
-      console.error("  Falha ao salvar data.json:", e.message);
-    }
-
+    const synced = await synchronize(cache.results);
+    const changed = JSON.stringify(cache.results) !== JSON.stringify(synced.results);
+    const lastUpdated = changed ? synced.lastCheckedAt : cache.lastUpdated;
+    saveDataAtomic(DATA_FILE, synced.results, {
+      generatedAt: lastUpdated,
+      lastCheckedAt: synced.lastCheckedAt,
+      latestConcurso: synced.latestConcurso,
+    });
+    cache = {
+      results: synced.results,
+      lastConcurso: synced.latestConcurso,
+      lastUpdated,
+      lastCheckedAt: synced.lastCheckedAt,
+      latestConcurso: synced.latestConcurso,
+      updateError: null,
+    };
+    if (changed) _statsKey = "";
     const stats = getStats();
-
-    // 4) Notifica os clientes de cada novo resultado (do mais antigo ao novo)
-    novos
-      .sort((a, b) => a.concurso - b.concurso)
-      .forEach((n) => {
-        const matchedBets = findMatchingBets(n.concurso, n.dezenas);
-        broadcast("new-result", {
-          result: n,
-          stats,
-          lastUpdated: cache.lastUpdated,
-          nextConcurso: cache.lastConcurso + 1,
-          lastConcurso: cache.lastConcurso,
-          matchedBets: matchedBets.length > 0 ? matchedBets : undefined,
-        });
+    for (const result of synced.added) {
+      broadcast("new-result", {
+        result, stats, lastUpdated, lastConcurso: cache.lastConcurso,
+        nextConcurso: cache.lastConcurso + 1,
+        lastCheckedAt: cache.lastCheckedAt, latestConcurso: cache.latestConcurso,
+        matchedBets: findMatchingBets(result.concurso, result.dezenas),
       });
-  } catch (e) {
-    console.error("Poll error:", e.message);
+    }
+    // O snapshot final também reconcilia lacunas e correções de premiação.
+    if (changed) broadcast("init", snapshot());
+    else broadcast("update-status", {
+      lastCheckedAt: cache.lastCheckedAt, latestConcurso: cache.latestConcurso, updateError: null,
+    });
+    console.log(`Caixa confirmada: #${cache.lastConcurso}; ${synced.added.length} recuperados.`);
+  } catch (error) {
+    cache.updateError = error.message;
+    broadcast("update-status", { updateError: "Não foi possível confirmar os resultados com a Caixa." });
+    console.error("Falha na atualização:", error.message);
+  } finally {
+    polling = false;
   }
 }
 
 // ---- Inicializacao ---------------------------------------------------
 cache.results = loadInitialData();
 cache.lastConcurso = cache.results[0]?.concurso ?? 0;
-cache.lastUpdated = new Date().toISOString();
+if (fs.existsSync(DATA_FILE)) {
+  try {
+    const metadata = JSON.parse(fs.readFileSync(DATA_FILE, "utf8"));
+    cache.lastUpdated = metadata.generatedAt || null;
+    cache.lastCheckedAt = metadata.lastCheckedAt || null;
+    cache.latestConcurso = metadata.latestConcurso || null;
+  } catch (_) { /* loadInitialData informa o problema; o poll tenta recuperar. */ }
+}
 
 // ---- Rotas -----------------------------------------------------------
-app.get("/api/data", (req, res) =>
-  res.json({
-    results: cache.results,
-    stats: getStats(),
-    lastUpdated: cache.lastUpdated,
-    lastConcurso: cache.lastConcurso,
-    nextConcurso: cache.lastConcurso + 1,
-  }),
-);
+app.get("/api/data", (req, res) => res.json(snapshot()));
 
 app.get("/api/stats", (req, res) => res.json(getStats()));
 
@@ -228,8 +195,7 @@ app.get("/api/fetch-one/:n", async (req, res) => {
     if (!r.ok) return res.status(404).json({ error: "not found" });
     const norm = normalize(await r.json());
     if (!norm) return res.status(404).json({ error: "parse error" });
-    cache.results = mergeResults(cache.results, [norm]);
-    if (norm.concurso > cache.lastConcurso) cache.lastConcurso = norm.concurso;
+    // Consulta avulsa não altera a base nem pula lacunas do sincronizador.
     return res.json(norm);
   } catch (e) {
     return res.status(500).json({ error: e.message });
@@ -313,17 +279,7 @@ app.get("/api/stream", (req, res) => {
   res.setHeader("Connection", "keep-alive");
   res.flushHeaders();
 
-  const stats = getStats();
-
-  res.write(
-    `event: init\ndata: ${JSON.stringify({
-      results: cache.results,
-      stats,
-      lastUpdated: cache.lastUpdated,
-      lastConcurso: cache.lastConcurso,
-      nextConcurso: cache.lastConcurso + 1,
-    })}\n\n`,
-  );
+  res.write(`event: init\ndata: ${JSON.stringify(snapshot())}\n\n`);
 
   const hb = setInterval(() => res.write(": ping\n\n"), 30000);
   SSE_CLIENTS.add(res);

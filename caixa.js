@@ -19,11 +19,13 @@ function toNum(x) {
 
 // ─── Normaliza a resposta da API da Caixa (formato REAL atual) ──────────
 function normalize(d) {
-  if (!d?.numero) return null;
+  if (!Number.isInteger(d?.numero) || d.numero < 1) return null;
 
   // A API usa "listaDezenas" (array de strings), não "dezenas"
   const dezenas = d.listaDezenas || d.dezenas;
   if (!Array.isArray(dezenas) || dezenas.length !== 6) return null;
+  const numbers = dezenas.map(Number);
+  if (new Set(numbers).size !== 6 || numbers.some((n) => !Number.isInteger(n) || n < 1 || n > 60)) return null;
 
   // A API usa "listaRateioPremio" com "numeroDeGanhadores"
   const premios = d.listaRateioPremio || d.premiacoes || [];
@@ -49,7 +51,8 @@ function normalize(d) {
     // ── Campos originais (compatibilidade) ──
     concurso: d.numero,
     data: d.dataApuracao || d.data || "",
-    dezenas: dezenas.map(Number).sort((a, b) => a - b),
+    dezenas: numbers.sort((a, b) => a - b),
+    dataProximoConcurso: d.dataProximoConcurso || null,
     ganhadores,
     premio,
     acumulado: d.acumulado ?? ganhadores === 0,
