@@ -39,6 +39,9 @@ function writeJSON(file, obj) {
     generatedAt: raw.generatedAt || `concurso-${lastConcurso}`,
     lastCheckedAt: raw.lastCheckedAt || null,
     latestConcurso: raw.latestConcurso || null,
+    updateError: process.env.CAIXA_UPDATE_FAILED === "true"
+      ? "Não foi possível conferir os resultados com a Caixa nesta publicação."
+      : null,
     total: results.length,
     lastConcurso,
     nextConcurso: lastConcurso + 1,
