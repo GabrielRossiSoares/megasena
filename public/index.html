@@ -3941,6 +3941,7 @@
             lastUpdated: d.generatedAt || null,
             lastCheckedAt: d.lastCheckedAt,
             latestConcurso: d.latestConcurso,
+              updateError: d.updateError || null,
             lastConcurso: d.lastConcurso || results[0]?.concurso,
           });
           if (!LIVE) setStatus("static");
