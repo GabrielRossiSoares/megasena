@@ -29,6 +29,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      update_failed: ${{ steps.update.outcome == 'failure' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -43,12 +45,17 @@ jobs:
         run: npm run check
 
       - name: Buscar concursos novos (robô)
+        id: update
+        continue-on-error: true
         run: node update.js
 
       - name: Gerar site estático (data.json + stats.json)
+        env:
+          CAIXA_UPDATE_FAILED: ${{ steps.update.outcome == 'failure' }}
         run: node build.js
 
       - name: Commitar dados atualizados
+        if: steps.update.outcome == 'success'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -80,3 +87,12 @@ jobs:
           # Esperamos até 30 min (padrão é só 10) para não dar timeout à toa.
           timeout: 1800000
           error_count: 20
+  report-update-failure:
+    needs: [build, deploy]
+    if: always() && needs.build.outputs.update_failed == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Sinalizar falha de coleta sem bloquear a publicação do site
+        run: |
+          echo "::error::A consulta à Caixa falhou. Os dados anteriores foram preservados e a publicação mantém o aviso de falha. Consulte os logs do robô."
+          exit 1
