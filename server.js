@@ -122,6 +122,7 @@ async function poll() {
       generatedAt: lastUpdated,
       lastCheckedAt: synced.lastCheckedAt,
       latestConcurso: synced.latestConcurso,
+      dataSource: synced.dataSource,
     });
     cache = {
       results: synced.results,
@@ -129,6 +130,7 @@ async function poll() {
       lastUpdated,
       lastCheckedAt: synced.lastCheckedAt,
       latestConcurso: synced.latestConcurso,
+      dataSource: synced.dataSource,
       updateError: null,
     };
     if (changed) _statsKey = "";
@@ -138,6 +140,7 @@ async function poll() {
         result, stats, lastUpdated, lastConcurso: cache.lastConcurso,
         nextConcurso: cache.lastConcurso + 1,
         lastCheckedAt: cache.lastCheckedAt, latestConcurso: cache.latestConcurso,
+        dataSource: cache.dataSource,
         matchedBets: findMatchingBets(result.concurso, result.dezenas),
       });
     }
@@ -145,8 +148,9 @@ async function poll() {
     if (changed) broadcast("init", snapshot());
     else broadcast("update-status", {
       lastCheckedAt: cache.lastCheckedAt, latestConcurso: cache.latestConcurso, updateError: null,
+      dataSource: cache.dataSource,
     });
-    console.log(`Caixa confirmada: #${cache.lastConcurso}; ${synced.added.length} recuperados.`);
+    console.log(`Conferido via ${cache.dataSource}: #${cache.lastConcurso}; ${synced.added.length} recuperados.`);
   } catch (error) {
     cache.updateError = error.message;
     broadcast("update-status", { updateError: "Não foi possível confirmar os resultados com a Caixa." });
@@ -165,6 +169,7 @@ if (fs.existsSync(DATA_FILE)) {
     cache.lastUpdated = metadata.generatedAt || null;
     cache.lastCheckedAt = metadata.lastCheckedAt || null;
     cache.latestConcurso = metadata.latestConcurso || null;
+    cache.dataSource = metadata.dataSource || "caixa";
   } catch (_) { /* loadInitialData informa o problema; o poll tenta recuperar. */ }
 }
 

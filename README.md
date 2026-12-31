@@ -124,6 +124,14 @@ O frontend contém somente a chave pública `anon`, protegida pelas políticas R
 
 Arquitetura dos dados: `caixa.js` (normalização + gravação atômica) e `stats.js` (cálculo das estatísticas) são compartilhados por `server.js`, `build.js` e `update.js` — uma única fonte da verdade.
 
+### Consulta bloqueada pela Caixa (HTTP 403)
+
+O robô tenta primeiro a Caixa. Em caso de indisponibilidade, consulta a [API Loterias de guto-alves](https://github.com/guto-alves/loterias-api), um serviço independente gratuito. Não usa proxy nem muda as proteções da Caixa. Respostas 403/404 não são repetidas na mesma fonte.
+
+O fallback valida modalidade, concurso, data, seis dezenas únicas, rateios e valores antes de salvar. Recusa concursos anteriores à base ou divergentes dos já salvos. Resultados oficiais existentes são preservados. Se as duas fontes falharem, o arquivo canônico permanece intacto.
+
+`dataSource` identifica a origem da conferência mais recente (`caixa` ou `loterias-api`); novos resultados também levam `source`. `lastCheckedAt` registra essa consulta, não necessariamente uma confirmação direta da Caixa. O dashboard mostra **Conferido em fonte alternativa**, com indicador amarelo, quando a fonte direta estiver indisponível. A API alternativa pode atrasar ou ficar fora do ar e não oferece garantia de disponibilidade.
+
 ## ⚠️ Aviso
 
 A Mega-Sena é **100% aleatória**. A análise estatística mostra padrões históricos, mas não prevê resultados futuros. Jogue com responsabilidade.

@@ -3908,6 +3908,7 @@
         }
         const status = DataStatus.assess(staticLoadFailed ? { ...CUR, updateError: true } : CUR);
         dot.classList.toggle("off", !status.ok);
+        dot.style.background = status.warning ? "var(--gold)" : "";
         txt.textContent = status.text;
         if (CUR) {
           const generated = new Date(CUR.lastUpdated);
@@ -3915,7 +3916,7 @@
             `Dados: ${CUR.lastUpdated && Number.isFinite(generated.getTime()) ? generated.toLocaleString("pt-BR") : "data desconhecida"} · ${CUR.results.length} concursos · Conferência: ${CUR.lastCheckedAt ? new Date(CUR.lastCheckedAt).toLocaleString("pt-BR") : "pendente"}`;
         }
         txt.title = status.ok
-          ? `Base conferida com a Caixa em ${new Date(CUR.lastCheckedAt).toLocaleString("pt-BR")}${LIVE ? " · conexão ao vivo" : ""}.`
+          ? `Base conferida ${status.warning ? "na API Loterias (guto-alves), fonte independente; consulta direta à Caixa indisponível" : "com a Caixa"} em ${new Date(CUR.lastCheckedAt).toLocaleString("pt-BR")}${LIVE ? " · conexão ao vivo" : ""}.`
           : "Os dados continuam disponíveis. Consulte a data da última conferência; uma conexão ativa não garante dados recentes.";
       }
 
@@ -3941,7 +3942,8 @@
             lastUpdated: d.generatedAt || null,
             lastCheckedAt: d.lastCheckedAt,
             latestConcurso: d.latestConcurso,
-              updateError: d.updateError || null,
+            dataSource: d.dataSource || "caixa",
+            updateError: d.updateError || null,
             lastConcurso: d.lastConcurso || results[0]?.concurso,
           });
           if (!LIVE) setStatus("static");
@@ -3982,7 +3984,7 @@
           setStatus("live");
         });
         es.addEventListener("new-result", (e) => {
-          const { result, stats, lastUpdated, lastConcurso, nextConcurso, lastCheckedAt, latestConcurso } =
+          const { result, stats, lastUpdated, lastConcurso, nextConcurso, lastCheckedAt, latestConcurso, dataSource } =
             JSON.parse(e.data);
           result._isNew = true;
           if (CUR) {
@@ -3993,6 +3995,7 @@
             CUR.lastConcurso = lastConcurso ?? nextConcurso - 1;
             CUR.lastCheckedAt = lastCheckedAt;
             CUR.latestConcurso = latestConcurso;
+            CUR.dataSource = dataSource || "caixa";
             CUR.updateError = null;
             renderAll(CUR);
             setStatus("live");

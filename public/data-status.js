@@ -13,6 +13,8 @@
       return { ok: false, text: "Verificação pendente" };
     }
     if (now - checked > MAX_AGE) return { ok: false, text: "Verificação antiga" };
+    if (data.dataSource === "loterias-api") return { ok: true, warning: true, text: "Conferido em fonte alternativa" };
+    if (data.dataSource && data.dataSource !== "caixa") return { ok: false, text: "Origem não reconhecida" };
     return { ok: true, text: "Conferido com a Caixa" };
   }
   return { assess };

@@ -86,3 +86,58 @@ test("robô termina com código de erro e não grava dados quando a Caixa falha"
   assert.equal(processMock.exitCode, 1);
   assert.equal(writes, 0);
 });
+
+const backup = (concurso = 1) => ({
+  loteria: "megasena", concurso, data: "15/12/2026", dezenas: [1, 2, 3, 4, 5, 6],
+  premiacoes: [1, 2, 3].map((faixa) => ({ faixa, ganhadores: faixa * 2, valorPremio: 100 / faixa })),
+  acumulou: false, localGanhadores: [{ municipio: "TESTE", uf: "SP", ganhadores: 2 }],
+  valorArrecadado: 1000, valorAcumuladoProximoConcurso: 500, valorEstimadoProximoConcurso: 2000,
+});
+
+test("403 usa fonte alternativa sem repetir bloqueio e preserva rateios e origem", async () => {
+  const urls = [];
+  const record = await fetchConcurso(1, { wait, log() {}, request: async (url) => {
+    urls.push(url);
+    return url.includes("caixa.gov.br") ? { ok: false, status: 403 } : { ok: true, json: async () => backup() };
+  } });
+  assert.equal(urls.length, 2);
+  assert.match(urls[1], /herokuapp\.com\/api\/megasena\/1$/);
+  assert.equal(record.source, "loterias-api");
+  assert.equal(record.premioTotalSena, 200);
+  assert.equal(record.quina.ganhadores, 4);
+  assert.equal(record.quadra.ganhadores, 6);
+  assert.equal(record.arrecadacao, 1000);
+  assert.equal(record.cidades[0].municipio, "TESTE");
+});
+
+test("fonte alternativa incompleta ou com concurso trocado é recusada", async () => {
+  for (const invalid of [{ ...backup(), loteria: "quina" }, { ...backup(), data: "31/02/2026" },
+    { ...backup(), premiacoes: [] }, { ...backup(), valorArrecadado: undefined }, backup(2)]) {
+    await assert.rejects(fetchConcurso(1, { attempts: 1, wait, log() {}, request: async (url) =>
+      url.includes("caixa.gov.br") ? { ok: false, status: 403 } : { ok: true, json: async () => invalid },
+    }), /Resposta inválida/);
+  }
+});
+
+test("fonte alternativa não altera dados oficiais nem aceita divergência ou regressão", async () => {
+  const official = { ...draw(1), data: "15/12/2026", premio: 999 };
+  const fromBackup = { ...official, source: "loterias-api", premio: 123 };
+  const result = await synchronize([official], { get: async () => fromBackup, wait });
+  assert.deepEqual(result.results, [official]);
+  assert.equal(result.dataSource, "loterias-api");
+  await assert.rejects(synchronize([official], { get: async () => ({ ...fromBackup, dezenas: [2, 3, 4, 5, 6, 7] }), wait }), /diverge/);
+  await assert.rejects(synchronize([draw(2), official], { get: async () => fromBackup, wait }), /anterior/);
+});
+
+test("falha nas duas fontes preserva arquivo; sucesso alternativo grava a origem", async (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "megasena-fallback-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const file = path.join(dir, "data.json");
+  const original = JSON.stringify({ results: [], generatedAt: "2026-01-01T00:00:00Z" });
+  fs.writeFileSync(file, original);
+  const get = (n) => fetchConcurso(n, { attempts: 1, wait, log() {}, request: async () => ({ ok: false, status: 403 }) });
+  await assert.rejects(runUpdate({ file, get, wait }), /loterias-api.*403/);
+  assert.equal(fs.readFileSync(file, "utf8"), original);
+  await runUpdate({ file, wait, get: async () => ({ ...draw(1), source: "loterias-api" }) });
+  assert.equal(JSON.parse(fs.readFileSync(file)).dataSource, "loterias-api");
+});

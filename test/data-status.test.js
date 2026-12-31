@@ -13,3 +13,11 @@ test("status só confirma base conferida recentemente com a Caixa", () => {
   assert.equal(assess({ ...fresh, lastCheckedAt: "2027-01-01T00:00:00Z" }, now).ok, false);
   assert.equal(assess({ ...fresh, lastCheckedAt: "inválida" }, now).ok, false);
 });
+
+test("origem alternativa é explícita e não transforma fonte antiga ou falha em sucesso", () => {
+  const fallback = { ...fresh, dataSource: "loterias-api" };
+  assert.deepEqual(assess(fallback, now), { ok: true, warning: true, text: "Conferido em fonte alternativa" });
+  assert.equal(assess({ ...fallback, updateError: "offline" }, now).text, "Falha na atualização");
+  assert.equal(assess({ ...fallback, lastCheckedAt: "2026-01-01" }, now).text, "Verificação antiga");
+  assert.equal(assess({ ...fallback, dataSource: "desconhecida" }, now).ok, false);
+});
