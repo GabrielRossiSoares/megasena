@@ -6,13 +6,14 @@
  * Recebe a lista de resultados (mais recente primeiro).
  */
 const { SENA_ODDS } = require("./caixa");
+const LotteryMath = require("./public/lottery");
 
 function calcStats(results) {
   const N = results.length;
   if (N === 0) return {};
 
   const freq = new Array(61).fill(0);
-  const lastSeen = new Array(61).fill(999);
+  const lastSeen = new Array(61).fill(N);
 
   results.forEach((r, idx) =>
     r.dezenas.forEach((x) => {
@@ -35,26 +36,8 @@ function calcStats(results) {
     }),
   );
 
-  // Sugestao rapida (usada pelo server, o frontend gera as 3)
-  function score(n) {
-    return (freq[n] / maxF) * 0.5 + (lastSeen[n] / N) * 0.5;
-  }
-  const cands = Array.from({ length: 60 }, (_, i) => i + 1)
-    .map((n) => ({ n, s: score(n) }))
-    .sort((a, b) => b.s - a.s);
-  const pick = [],
-    dec = [0, 0, 0, 0, 0, 0];
-  let ev = 0;
-  for (const c of cands) {
-    if (pick.length >= 6) break;
-    const d = Math.floor((c.n - 1) / 10),
-      ie = c.n % 2 === 0;
-    if (dec[d] >= 2 || (ev > 3 && ie) || (pick.length - ev > 3 && !ie))
-      continue;
-    pick.push(c.n);
-    dec[d]++;
-    if (ie) ev++;
-  }
+  const suggestion = LotteryMath.generateSuggestions({ freq: freq.slice(1), lastSeen: lastSeen.slice(1) }, results)
+    .find((s) => s.id === "balanced").nums;
 
   const fmt = (n) => String(n).padStart(2, "0");
 
@@ -93,17 +76,11 @@ function calcStats(results) {
   // Vamos varrer os resultados do mais antigo (final do array) pro mais novo (inicio)
   const reversedResults = [...results].reverse();
   reversedResults.forEach(r => {
-    // Incrementa o atraso de todos
-    for(let i=1; i<=60; i++) {
-      currentDelay[i]++;
+    const drawn = new Set(r.dezenas);
+    for (let n = 1; n <= 60; n++) {
+      currentDelay[n] = drawn.has(n) ? 0 : currentDelay[n] + 1;
+      maxDelay[n] = Math.max(maxDelay[n], currentDelay[n]);
     }
-    // Zera o atraso dos que sairam
-    r.dezenas.forEach(n => {
-      if(currentDelay[n] > maxDelay[n]) {
-        maxDelay[n] = currentDelay[n];
-      }
-      currentDelay[n] = 0;
-    });
   });
 
   // Atualiza com o atraso final
@@ -114,7 +91,7 @@ function calcStats(results) {
   }
 
   // Estatisticas financeiras
-  const totalPrizes = results.reduce((acc, r) => acc + (r.premio || 0), 0);
+  const totalPrizes = results.reduce((acc, r) => acc + LotteryMath.totalSenaForDraw(r), 0);
   let consecutiveAcc = 0;
   let maxConsecutiveAcc = 0;
 
@@ -139,7 +116,7 @@ function calcStats(results) {
   const winFreq = new Array(61).fill(0);
   const winValue = new Array(61).fill(0);
   winningDraws.forEach((r) => {
-    const val = r.premioTotalSena || (r.premio || 0) * (r.ganhadores || 0) || r.premio || 0;
+    const val = LotteryMath.totalSenaForDraw(r);
     r.dezenas.forEach((x) => {
       winFreq[x]++;
       winValue[x] += val;
@@ -152,18 +129,17 @@ function calcStats(results) {
       n,
       wins: winFreq[n],
       value: Math.round(winValue[n]),
-      // probabilidade empírica de esse número sair em qualquer sorteio
+      // Frequência histórica observada; não é probabilidade futura.
       probPct: +((freq[n] / N) * 100).toFixed(2),
     }))
     .sort((a, b) => b.wins - a.wins || b.value - a.value);
 
   // Estatísticas de valor
-  const senaPrizes = winningDraws.map((r) => r.premio || 0).filter((v) => v > 0);
   const biggestPrizeDraw = winningDraws
     .slice()
     .sort((a, b) => (b.premio || 0) - (a.premio || 0))[0];
-  const avgSenaPrize = senaPrizes.length
-    ? Math.round(senaPrizes.reduce((a, b) => a + b, 0) / senaPrizes.length)
+  const avgSenaPrize = nWins
+    ? Math.round(totalPrizes / nWins)
     : 0;
   const totalSenaGanhadores = winningDraws.reduce((a, r) => a + (r.ganhadores || 0), 0);
 
@@ -216,6 +192,8 @@ function calcStats(results) {
     lastSeen: lastSeen.slice(1),
     top10: sorted.slice(0, 10),
     bot10: sorted.slice(50),
+    late10: Array.from({ length: 60 }, (_, i) => i + 1)
+      .sort((a, b) => lastSeen[b] - lastSeen[a] || a - b).slice(0, 10),
     sumAvg: Math.round(sums.reduce((a, b) => a + b, 0) / N),
     sumMin: Math.min(...sums),
     sumMax: Math.max(...sums),
@@ -232,7 +210,7 @@ function calcStats(results) {
     decadeFreq,
     maxFreq: maxF,
     minFreq: minF,
-    suggestion: pick.sort((a, b) => a - b),
+    suggestion,
     winners: results.filter((r) => r.ganhadores > 0).length,
     accumulated: results.filter((r) => r.acumulado).length,
     firstConcurso: results[results.length - 1]?.concurso,
@@ -248,7 +226,7 @@ function calcStats(results) {
     winningDrawsCount: nWins,
     winRatePct: +((nWins / N) * 100).toFixed(1),
     totalSenaGanhadores,
-    totalSenaPaid: Math.round(senaPrizes.reduce((a, b) => a + b, 0)),
+    totalSenaPaid: Math.round(totalPrizes),
     avgSenaPrize,
     biggestPrize: biggestPrizeDraw
       ? {

@@ -11,7 +11,7 @@
     />
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-    <script src="./lottery.js"></script>
+    <script src="./lottery.js?v=20261231-profile"></script>
     <script src="./data-status.js"></script>
     <style>
       :root {
@@ -1352,7 +1352,7 @@
           >
             <div>
               <div style="font-size: 18px; font-weight: 800">
-                3 Jogos Sugeridos — ordenados por probabilidade
+                3 sugestões distintas — ordenadas por perfil histórico
               </div>
               <div style="font-size: 12px; color: var(--muted)" id="sLbl">
                 Concurso #— · —
@@ -1361,7 +1361,7 @@
             <div
               style="font-size: 11px; color: var(--muted); font-style: italic"
             >
-              &#9888;&#65039; Baseado em frequência histórica. A Mega-Sena é aleatória.
+              &#9888;&#65039; Score descritivo de 0 a 100, não é porcentagem de chance. Toda combinação específica de seis dezenas tem a mesma chance de sena: 1 em 50.063.860.
             </div>
           </div>
           <div class="sgrid" id="sCds">
@@ -1433,7 +1433,7 @@
             <div>
               <div style="font-size:13px;font-weight:700;margin-bottom:8px;color:var(--muted)">
                 🍀 Números da sorte — mais presentes em sorteios com ganhador
-                <span style="font-weight:400;font-style:italic">(vezes premiado · prob. de sair · valor associado)</span>
+                <span style="font-weight:400;font-style:italic">(vezes premiado · frequência histórica · valor associado)</span>
               </div>
               <div id="luckyNums"></div>
             </div>
@@ -1608,18 +1608,18 @@
               </div>
               <div class="ri" style="border-left-color: var(--orange)">
                 <div class="ric">&#128202;</div>
-                <div class="rit">Soma ideal: 150–210</div>
-                <div class="rid">~70% dos prêmios caem nessa faixa.</div>
+                <div class="rit">Faixa de soma usada no perfil: 150–210</div>
+                <div class="rid">Critério descritivo do score; não altera a chance de uma combinação.</div>
               </div>
               <div class="ri" style="border-left-color: var(--purple)">
                 <div class="ric">&#128450;&#65039;</div>
                 <div class="rit">Distribuição nas dezenas</div>
-                <div class="rid">Cubra pelo menos 4 das 6 faixas de 10.</div>
+                <div class="rid">O perfil favorece quatro ou mais faixas de 10.</div>
               </div>
               <div class="ri" style="border-left-color: var(--pink)">
                 <div class="ric">&#128290;</div>
-                <div class="rit">Evite longas sequências</div>
-                <div class="rid">3+ consecutivos é raro historicamente.</div>
+                <div class="rit">Sequências no perfil</div>
+                <div class="rid">O score favorece sequências de até dois números; isso não aumenta a chance de acerto.</div>
               </div>
               <div class="ri" style="border-left-color: var(--gold)">
                 <div class="ric">&#128197;</div>
@@ -1639,8 +1639,9 @@
             Digite seus números e veja como cada jogo se comporta
             estatisticamente com base nos
             <strong id="mjTotal">—</strong> concursos analisados. Descubra qual
-            tem o melhor perfil de probabilidade, pontos fortes, fracos, e o que
-            mudar para melhorar.
+            tem maior score de perfil histórico e compare suas características.
+            O score não mede chances de acerto: toda combinação específica de
+            seis dezenas tem a mesma chance de sena, 1 em 50.063.860.
           </p>
         </div>
         <div class="mja">
@@ -1793,7 +1794,7 @@
             📊 Histórico de Sugestões x Resultados Reais
           </div>
           <div style="font-size: 12px; color: var(--muted); font-style: italic; margin-bottom: 16px;">
-            Compara as 3 sugestões geradas em cada concurso com o resultado oficial. Lembre: a Mega-Sena é aleatória — isto é acompanhamento, não previsão.
+            Compara as primeiras sugestões registradas para cada concurso com o resultado. Esses registros são preservados quando os critérios são atualizados. A Mega-Sena é aleatória: isto é acompanhamento, não previsão.
           </div>
           <div class="ap-summary" id="sugHistStats" style="margin-bottom: 16px; display: flex; gap: 12px; flex-wrap: wrap;">
             <div style="text-align:center;padding:20px;color:var(--muted);width:100%">Carregando estatísticas...</div>
@@ -1853,7 +1854,7 @@
         </div>
         <div class="card" style="margin-bottom: 20px">
           <div class="sec">
-            Distribuição das somas — todos os sorteios (verde = faixa ideal)
+            Distribuição das somas — todos os sorteios (verde = faixa usada no perfil)
           </div>
           <div class="cw" style="height: 220px">
             <canvas id="cSumDist"></canvas>
@@ -2151,6 +2152,7 @@
         renderMJInputs();
         await loadApostasFromStorage();
         if (CUR) {
+          await saveSugestoes(CUR.lastConcurso + 1, genSugs(CUR.stats, CUR.results));
           verificarAcertosSugestoes(CUR.results || []);
           renderSugHistory();
         }
@@ -2345,7 +2347,7 @@
                 <div style="height:8px;background:var(--dim);border-radius:4px;overflow:hidden">
                   <div style="height:100%;width:${w}%;background:linear-gradient(90deg,var(--green),var(--gold))"></div>
                 </div>
-                <div style="font-size:10px;color:var(--muted);margin-top:2px">${x.wins}× premiado · ${x.probPct}% de sair · ${brl(x.value)}</div>
+                <div style="font-size:10px;color:var(--muted);margin-top:2px">${x.wins}× premiado · ${x.probPct}% dos sorteios históricos · ${brl(x.value)}</div>
               </div>
             </div>`;
           })
@@ -2410,7 +2412,9 @@
         renderSugHistory();
         renderHmap(stats.freq, stats.maxFreq, stats.minFreq);
         renderBars("top10", stats.top10, stats.freq, stats.maxFreq, "#f97316");
-        renderBars("bot10", stats.bot10, stats.freq, stats.maxFreq, "#3b82f6");
+        const late10 = stats.late10 || Array.from({ length: 60 }, (_, i) => i + 1)
+          .sort((a, b) => stats.lastSeen[b - 1] - stats.lastSeen[a - 1] || a - b).slice(0, 10);
+        renderBars("bot10", late10, stats.lastSeen, Math.max(1, ...stats.lastSeen), "#3b82f6", " concursos");
         document.getElementById("decs").innerHTML = "";
         renderDecs(stats.decadeFreq);
         renderCharts(data);
@@ -2441,91 +2445,7 @@
 
       // ── SUGGESTIONS ──
       function genSugs(stats, results) {
-        const N = results.length;
-        if (!N) return [];
-        const freq = [0, ...stats.freq],
-          ls = [999, ...stats.lastSeen],
-          maxF = stats.maxFreq,
-          minF = stats.minFreq;
-        const sf = (n) => freq[n] / maxF,
-          sl = (n) => ls[n] / N;
-        function score(nums) {
-          const s = nums.reduce((a, b) => a + b, 0);
-          const sumOk =
-            s >= 150 && s <= 210 ? 1 : s >= 130 && s <= 230 ? 0.7 : 0.3;
-          const ev = nums.filter((n) => n % 2 === 0).length;
-          const evOk = ev >= 2 && ev <= 4 ? 1 : 0.5;
-          const dec = [0, 0, 0, 0, 0, 0];
-          nums.forEach((n) => dec[Math.floor((n - 1) / 10)]++);
-          const sp = dec.filter((d) => d > 0).length;
-          const spOk = sp >= 4 ? 1 : sp / 4;
-          const fS = nums.reduce((a, n) => a + sf(n), 0) / 6;
-          const lS = nums.reduce((a, n) => a + sl(n), 0) / 6;
-          const sorted = [...nums].sort((a, b) => a - b);
-          let mxC = 1,
-            cu = 1;
-          for (let i = 1; i < sorted.length; i++) {
-            sorted[i] === sorted[i - 1] + 1 ? cu++ : (cu = 1);
-            mxC = Math.max(mxC, cu);
-          }
-          const seqOk =
-            mxC <= 2 ? 1 : mxC === 3 ? 0.75 : mxC === 4 ? 0.5 : 0.25;
-          const repetiu = results.some(r => r.dezenas.join(',') === sorted.join(','));
-          const repOk = repetiu ? 0 : 1;
-          return Math.round(
-            (sumOk * 0.20 +
-              evOk * 0.15 +
-              spOk * 0.15 +
-              fS * 0.15 +
-              lS * 0.15 +
-              seqOk * 0.10 +
-              repOk * 0.10) *
-              100,
-          );
-        }
-        function pick(fn, evT) {
-          const cds = Array.from({ length: 60 }, (_, i) => i + 1)
-            .map((n) => ({ n, s: fn(n) }))
-            .sort((a, b) => b.s - a.s);
-          const p = [],
-            dec = [0, 0, 0, 0, 0, 0];
-          let ev = 0;
-          for (const c of cds) {
-            if (p.length >= 6) break;
-            const d = Math.floor((c.n - 1) / 10),
-              ie = c.n % 2 === 0;
-            if (dec[d] >= 2) continue;
-            if (ev >= evT + 1 && ie) continue;
-            if (p.length - ev >= 6 - evT + 1 && !ie) continue;
-            p.push(c.n);
-            dec[d]++;
-            if (ie) ev++;
-          }
-          return p.sort((a, b) => a - b);
-        }
-        const s1 = pick((n) => sf(n) * 0.5 + sl(n) * 0.5, 3);
-        const s2 = pick((n) => sf(n) * 0.8 + sl(n) * 0.2, 4);
-        const s3 = pick((n) => sf(n) * 0.1 + sl(n) * 0.9, 3);
-        return [
-          {
-            nums: s1,
-            score: score(s1),
-            strat: "Balanceada (frequência + atraso)",
-            color: "#10b981",
-          },
-          {
-            nums: s2,
-            score: score(s2),
-            strat: "Focada nos mais sorteados (quentes)",
-            color: "#f97316",
-          },
-          {
-            nums: s3,
-            score: score(s3),
-            strat: "Focada nos mais atrasados (frios)",
-            color: "#3b82f6",
-          },
-        ].sort((a, b) => b.score - a.score);
+        return LotteryMath.generateSuggestions(stats, results);
       }
       // ── Estratégias extras (display-only, não entram no histórico) ──
       function genExtraSugs(stats) {
@@ -2623,7 +2543,7 @@
         const nextConc = lc + 1;
         const sc = ["s1", "s2", "s3"],
           bc = ["b1", "b2", "b3"],
-          lb = ["🥇 Mais provável", "🥈 2ª opção", "🥉 3ª opção"];
+          lb = ["Opção 1", "Opção 2", "Opção 3"];
         document.getElementById("sCds").innerHTML = sugs
           .map((s, i) => {
             const sum = s.nums.reduce((a, b) => a + b, 0),
@@ -2639,7 +2559,7 @@
       <div class="sbadge ${bc[i]}">${lb[i]}</div>
       <div class="sstrat">${s.strat}</div>
       <div class="sballs">${balls}</div>
-      <div class="srow"><span>Score estatístico</span><span style="color:${s.color};font-weight:800;font-family:var(--mono)">${s.score}/100</span></div>
+      <div class="srow"><span>Score de perfil (não é chance)</span><span style="color:${s.color};font-weight:800;font-family:var(--mono)">${s.score}/100</span></div>
       <div class="strk"><div class="sfil" style="width:${s.score}%;background:${s.color}"></div></div>
       <div class="tags">
         <span class="tag tg">Soma: ${sum}</span>
@@ -2657,7 +2577,7 @@
       async function saveSugestoes(concurso, sugs) {
         if (!currentUser) return;
         try {
-          const payload = sugs.map(s => ({ nums: s.nums, strat: s.strat, score: s.score }));
+          const payload = sugs.map(s => ({ id: s.id, nums: s.nums, strat: s.strat, score: s.score }));
           const { data: existing } = await sb.from("sugestoes_historico").select("id,resultado").eq("user_id", currentUser.id).eq("concurso", concurso).maybeSingle();
           if (!existing) {
             await sb.from("sugestoes_historico").insert({ user_id: currentUser.id, concurso, sugestoes: payload });
@@ -2680,8 +2600,8 @@
             const drawn = results.find(r => r.concurso === sug.concurso);
             if (!drawn) continue;
             const resultado = drawn.dezenas;
-            const resultSet = new Set(resultado);
-            const acertos = sug.sugestoes.map(s => s.nums.filter(n => resultSet.has(n)).length);
+            const acertos = sug.sugestoes.map(s => LotteryMath.countHits(s.nums, resultado));
+            if (acertos.some((hits) => hits == null)) continue;
             updates.push(
               sb.from("sugestoes_historico").update({
                 resultado,
@@ -2712,27 +2632,21 @@
             .not("resultado", "is", null)
             .order("concurso", { ascending: false })
             .limit(30);
-          if (error || !data || !data.length) {
+          if (error) throw error;
+          if (!data || !data.length) {
+            if (statsEl) statsEl.innerHTML = "";
             el.innerHTML = `<div style="text-align:center;padding:20px;color:var(--muted)">Nenhum resultado verificado ainda. As sugestões aparecem aqui após o sorteio.</div>`;
             return;
           }
-          // Estatísticas acumuladas
-          let totalRodadas = data.length;
-          let melhor = 0;
-          const somaAcertos = [0, 0, 0];
-          data.forEach(row => {
-            if (!row.acertos) return;
-            row.acertos.forEach((a, i) => {
-              somaAcertos[i] += a;
-              if (a > melhor) melhor = a;
-            });
-          });
-          const estratNames = ["Balanceada", "Quentes", "Frios"];
+          // Identifica estratégias por ID/nome, inclusive nos registros antigos.
+          // Recalcula os acertos para não depender da posição ou de contagens salvas.
+          const summary = LotteryMath.summarizeSuggestionHistory(data);
+          const totalRodadas = summary.rounds, melhor = summary.bestHits;
           if (statsEl) {
             statsEl.innerHTML = `
               <div class="sug-stat-card"><div class="sug-stat-val" style="color:var(--green)">${totalRodadas}</div><div class="sug-stat-lbl">Rodadas monitoradas</div></div>
               <div class="sug-stat-card"><div class="sug-stat-val" style="color:var(--gold)">${melhor}</div><div class="sug-stat-lbl">Melhor acerto</div></div>
-              ${somaAcertos.map((s, i) => `<div class="sug-stat-card"><div class="sug-stat-val" style="color:var(--cyan)">${(s/totalRodadas).toFixed(1)}</div><div class="sug-stat-lbl">Média ${estratNames[i]}</div></div>`).join("")}
+              ${summary.strategies.map((s) => `<div class="sug-stat-card"><div class="sug-stat-val" style="color:var(--cyan)">${s.average == null ? "—" : s.average.toFixed(1)}</div><div class="sug-stat-lbl">Média ${s.label} (${s.samples} rodadas)</div></div>`).join("")}
             `;
           }
           // Lista de rodadas
@@ -2743,7 +2657,8 @@
               `<div class="ball ball-xs" style="background:${BC[j%6]}">${fmt(n)}</div>`
             ).join("");
             const sugRows = row.sugestoes.map((s, i) => {
-              const ac = row.acertos ? row.acertos[i] : 0;
+              const ac = LotteryMath.countHits(s.nums, row.resultado);
+              if (ac == null) return `<div class="sug-row">Sugestão com dados inválidos; não incluída nas médias.</div>`;
               const color = ac >= 4 ? "var(--green)" : ac >= 3 ? "var(--gold)" : ac >= 2 ? "var(--cyan)" : "var(--muted)";
               const balls = s.nums.map(n => {
                 const hit = drawnSet.has(n);
@@ -2788,14 +2703,14 @@
           el.appendChild(c);
         }
       }
-      function renderBars(id, nums, freq, maxF, color) {
+      function renderBars(id, nums, freq, maxF, color, unit = "×") {
         document.getElementById(id).innerHTML = nums
           .map(
             (n) => `
     <div class="br">
       <div class="bn" style="background:${color}22;color:${color};border:1px solid ${color}44">${fmt(n)}</div>
       <div class="bt"><div class="bf" style="width:${Math.round((freq[n - 1] / maxF) * 100)}%;background:${color}"></div></div>
-      <div class="bv">${freq[n - 1]}×</div>
+      <div class="bv">${freq[n - 1]}${unit}</div>
     </div>`,
           )
           .join("");
@@ -2971,7 +2886,7 @@
           maxF = stats.maxFreq,
           minF = stats.minFreq;
         const topN = freq.indexOf(Math.max(...freq)) + 1;
-        const lateN = ls.indexOf(Math.min(...ls)) + 1;
+        const lateN = ls.indexOf(Math.max(...ls)) + 1;
         const sums = results.map((r) => r.dezenas.reduce((a, b) => a + b, 0));
         const avgS = Math.round(sums.reduce((a, b) => a + b, 0) / N);
         let mxC = 0;
@@ -3131,8 +3046,8 @@
       <td style="padding:7px 8px;font-weight:700;color:${DC[Math.floor((n - 1) / 10)]}">${fmt(n)}</td>
       <td style="padding:7px 8px;text-align:right">${f}</td>
       <td style="padding:7px 8px;text-align:right;color:var(--muted)">${pct}%</td>
-      <td style="padding:7px 8px;text-align:right;color:var(--muted)">${lsv === 999 ? "Nunca" : "#" + (ALL[lsv]?.concurso || "?")}</td>
-      <td style="padding:7px 8px;text-align:right;color:var(--muted)">${lsv === 999 ? N : lsv} sorteios</td>
+      <td style="padding:7px 8px;text-align:right;color:var(--muted)">${f === 0 ? "Nunca nesta base" : "#" + (ALL[lsv]?.concurso || "?")}</td>
+      <td style="padding:7px 8px;text-align:right;color:var(--muted)">${f === 0 ? N : lsv} sorteios</td>
       <td style="padding:7px 8px;${sc2}">${st}</td>
     </tr>`;
           });
@@ -3263,14 +3178,14 @@
         }).join("");
       }
       function mjCh(gi, ni, el) {
-        const v = parseInt(el.value);
+        const v = Number(el.value);
         if (!el.value) {
           el.className = "mjin";
           MJG[gi][ni] = "";
           saveMJToStorage();
           return;
         }
-        if (isNaN(v) || v < 1 || v > 60) {
+        if (!Number.isInteger(v) || v < 1 || v > 60) {
           el.className = "mjin er";
           MJG[gi][ni] = null;
           saveMJToStorage();
@@ -3347,62 +3262,32 @@
           showToast("⚠️ Sem dados históricos!");
           return;
         }
-        // Lê inputs
-        MJG = MJG.map((g, gi) =>
-          Array.from({ length: 6 }, (_, ni) => {
-            const el = document.getElementById(`mji${gi}${ni}`);
-            const v = parseInt(el?.value);
-            return el && !isNaN(v) && v >= 1 && v <= 60 ? v : "";
-          }),
-        );
+        // Lê inteiros sem truncar entradas como 5,5 para 5.
+        MJG = MJG.map((g, gi) => Array.from({ length: 6 }, (_, ni) => {
+          const raw = document.getElementById(`mji${gi}${ni}`)?.value?.trim() || "";
+          const n = Number(raw);
+          return raw && Number.isInteger(n) && n >= 1 && n <= 60 ? n : "";
+        }));
         saveMJToStorage();
-        const valid = MJG.map((g, i) => ({
-          i,
-          nums: g.filter((n) => n && n >= 1 && n <= 60),
-        })).filter((j) => j.nums.length === 6);
+        const duplicate = MJG.findIndex((g) => g.every(Number.isInteger) && new Set(g).size !== 6);
+        if (duplicate >= 0) {
+          showToast(`⚠️ Jogo ${duplicate + 1}: informe seis dezenas distintas, sem repetir números.`);
+          return;
+        }
+        const valid = MJG.map((nums, i) => ({ i, nums })).filter((j) => LotteryMath.isValidGame(j.nums));
         if (!valid.length) {
-          showToast("⚠️ Preencha pelo menos 1 jogo completo!");
+          showToast("⚠️ Preencha pelo menos um jogo com seis dezenas inteiras e distintas de 1 a 60.");
           return;
         }
 
         const freq = [0, ...stats.freq],
-          ls = [999, ...stats.lastSeen],
+          ls = [0, ...stats.lastSeen],
           maxF = stats.maxFreq,
           minF = stats.minFreq;
 
         function anal(nums) {
-          const s = [...nums].sort((a, b) => a - b);
-          const sum = s.reduce((a, b) => a + b, 0);
-          const ev = s.filter((n) => n % 2 === 0).length;
-          const lw = s.filter((n) => n <= 30).length;
-          const dec = [0, 0, 0, 0, 0, 0];
-          s.forEach((n) => dec[Math.floor((n - 1) / 10)]++);
-          const sp = dec.filter((d) => d > 0).length;
-          const fS = Math.round(
-            (s.reduce((a, n) => a + freq[n] / maxF, 0) / 6) * 100,
-          );
-          const lS = Math.round(
-            (s.reduce((a, n) => a + ls[n] / N, 0) / 6) * 100,
-          );
-          let mxC = 1,
-            cu = 1;
-          for (let i = 1; i < s.length; i++) {
-            s[i] === s[i - 1] + 1 ? cu++ : (cu = 1);
-            mxC = Math.max(mxC, cu);
-          }
-          const sumSc =
-            sum >= 150 && sum <= 210 ? 100 : sum >= 130 && sum <= 230 ? 70 : 40;
-          const evSc = ev === 3 ? 100 : ev === 2 || ev === 4 ? 80 : 50;
-          const spSc = sp >= 5 ? 100 : sp === 4 ? 80 : sp === 3 ? 55 : 30;
-          const seqSc = mxC <= 2 ? 100 : mxC === 3 ? 75 : mxC === 4 ? 50 : 25;
-          const total = Math.round(
-            sumSc * 0.25 +
-              evSc * 0.18 +
-              spSc * 0.18 +
-              fS * 0.15 +
-              lS * 0.14 +
-              seqSc * 0.1,
-          );
+          const { s, sum, ev, lw, sp, fS, lS, sumSc, evSc, spSc, seqSc, total, mxC } =
+            LotteryMath.gameProfile(nums, stats, N);
           const nSt = s.map((n) =>
             ls[n] <= 5
               ? "hot"
@@ -3414,14 +3299,14 @@
           );
           const issues = [],
             goods = [];
-          if (sum < 150) issues.push(`Soma ${sum} baixa (ideal 150–210)`);
-          if (sum > 210) issues.push(`Soma ${sum} alta (ideal 150–210)`);
+          if (sum < 150) issues.push(`Soma ${sum} baixa (faixa do perfil: 150–210)`);
+          if (sum > 210) issues.push(`Soma ${sum} alta (faixa do perfil: 150–210)`);
           if (ev === 0) issues.push("Todos ímpares — sem equilíbrio");
           if (ev === 6) issues.push("Todos pares — sem equilíbrio");
           if (sp <= 2)
             issues.push(`Números concentrados (${sp}/6 dezenas cobertas)`);
           if (mxC >= 4) issues.push(`${mxC} consecutivos — padrão raro`);
-          if (sum >= 150 && sum <= 210) goods.push("✅ Soma ideal");
+          if (sum >= 150 && sum <= 210) goods.push("✅ Soma dentro da faixa do perfil");
           if (ev >= 2 && ev <= 4) goods.push("✅ Boa paridade");
           if (sp >= 4) goods.push("✅ Boa distribuição");
           if (mxC <= 2) goods.push("✅ Sem longas sequências");
@@ -3457,7 +3342,7 @@
         const ba = best.a;
         document.getElementById("mjRecBody").innerHTML = `
     <div class="mjreci">
-      <div class="mjrecit">🏆 Melhor jogo: Jogo ${best.i + 1}</div>
+      <div class="mjrecit">Maior score de perfil: Jogo ${best.i + 1}</div>
       <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px">${ba.s.map((n, i) => `<div class="ball" style="background:${BC[i]}">${fmt(n)}</div>`).join("")}</div>
       <div class="msr"><span class="msl">Score</span><span class="msv ok">${ba.total}/100</span></div>
       <div class="msr"><span class="msl">Soma</span><span class="msv ${ba.sum >= 150 && ba.sum <= 210 ? "ok" : "warn"}">${ba.sum}</span></div>
@@ -3465,10 +3350,10 @@
       <div class="msr"><span class="msl">Dezenas cobertas</span><span class="msv">${ba.sp}/6</span></div>
     </div>
     <div class="mjreci">
-      <div class="mjrecit">💡 Análise do melhor jogo</div>
+      <div class="mjrecit">Características do perfil</div>
       ${ba.goods.map((g) => `<div style="font-size:12px;color:#6ee7b7;margin-bottom:5px">${g}</div>`).join("")}
       ${ba.issues.map((g) => `<div style="font-size:12px;color:#fcd34d;margin-bottom:5px">⚠️ ${g}</div>`).join("")}
-      ${!ba.issues.length ? '<div style="font-size:12px;color:#6ee7b7">🎯 Perfil estatístico excelente!</div>' : ""}
+      ${!ba.issues.length ? '<div style="font-size:12px;color:#6ee7b7">Perfil alinhado aos critérios descritivos. Isso não aumenta a chance de acerto.</div>' : ""}
     </div>`;
 
         // Cards individuais
@@ -3501,18 +3386,18 @@
               .join("");
             const main =
               a.issues.length === 0
-                ? { cls: "good", txt: "Perfil estatístico excelente!" }
+                ? { cls: "good", txt: "Perfil alinhado aos critérios descritivos." }
                 : a.issues.length <= 1
                   ? { cls: "warn", txt: a.issues[0] }
                   : {
                       cls: "bad",
-                      txt: `${a.issues.length} pontos a melhorar: ${a.issues[0]}`,
+                      txt: `${a.issues.length} critérios fora do perfil: ${a.issues[0]}`,
                     };
             return `<div class="mjrc${isBest ? " best" : ""}">
       <div class="mjrh"><div class="mjrt">Jogo ${i + 1}${isBest ? " 🏆" : ""}</div><div style="font-size:22px;font-weight:800;font-family:var(--mono);color:${sc3}">${a.total}<span style="font-size:12px;color:var(--muted)">/100</span></div></div>
       <div class="mjballs">${balls}</div>
       <div class="strk" style="margin-bottom:12px"><div class="sfil" style="width:${a.total}%;background:${sc3}"></div></div>
-      <div class="msr"><span class="msl">Soma</span><span class="msv ${a.sum >= 150 && a.sum <= 210 ? "ok" : a.sum >= 130 && a.sum <= 230 ? "warn" : "bad"}">${a.sum} <span style="font-size:9px;color:var(--muted)">(ideal 150–210)</span></span></div>
+      <div class="msr"><span class="msl">Soma</span><span class="msv ${a.sum >= 150 && a.sum <= 210 ? "ok" : a.sum >= 130 && a.sum <= 230 ? "warn" : "bad"}">${a.sum} <span style="font-size:9px;color:var(--muted)">(faixa do perfil: 150–210)</span></span></div>
       <div class="msr"><span class="msl">Paridade</span><span class="msv ${a.evSc >= 80 ? "ok" : "warn"}">${a.ev}P / ${6 - a.ev}I</span></div>
       <div class="msr"><span class="msl">Dezenas cobertas</span><span class="msv ${a.sp >= 4 ? "ok" : a.sp === 3 ? "warn" : "bad"}">${a.sp}/6 faixas</span></div>
       <div class="msr"><span class="msl">Freq. histórica</span><span class="msv">${a.fS}/100</span></div>
@@ -3572,7 +3457,7 @@
           },
         });
         showToast(
-          `✅ ${valid.length} jogo(s) analisado(s)! Melhor: Jogo ${best.i + 1} — Score ${best.a.total}/100`,
+          `✅ ${valid.length} jogo(s) analisado(s)! Maior perfil: Jogo ${best.i + 1} — Score ${best.a.total}/100`,
         );
       }
 
@@ -3626,8 +3511,8 @@
         }
         const nums = [];
         for (let i = 1; i <= 6; i++) {
-          const v = parseInt(document.getElementById(`apN${i}`).value);
-          if (!v || v < 1 || v > 60) {
+          const v = Number(document.getElementById(`apN${i}`).value);
+          if (!Number.isInteger(v) || v < 1 || v > 60) {
             showToast(`⚠️ Dezena ${i} inválida (01–60)!`);
             return;
           }
@@ -4098,16 +3983,8 @@
           el.innerHTML = `<div style="color:var(--muted);font-style:italic;text-align:center;padding:14px">Selecione ${DESD_MIN}–${DESD_MAX} dezenas para ver o que o fechamento garante.</div>`;
           return;
         }
-        const total = combCount(60, 6); // 50.063.860
-        // P(exatamente j dos 6 sorteados estão entre as suas k dezenas)
-        const hyper = (j) => (combCount(k, j) * combCount(60 - k, 6 - j)) / total;
-        const pQuadra = hyper(4) + hyper(5) + hyper(6);
-        const pQuina = hyper(5) + hyper(6);
-        const pSena = hyper(6);
-        // referência: 1 jogo simples de 6 dezenas
-        const sQuadra = (combCount(6, 4) * combCount(54, 2)) / total;
-        const sQuina = (combCount(6, 5) * combCount(54, 1)) / total;
-        const sSena = 1 / total;
+        const { quadra: pQuadra, quina: pQuina, sena: pSena } = LotteryMath.coverageProbabilities(k);
+        const { quadra: sQuadra, quina: sQuina, sena: sSena } = LotteryMath.coverageProbabilities(6);
 
         const odds = (p) => (p > 0 ? `1 em ${Math.round(1 / p).toLocaleString("pt-BR")}` : "—");
         const pct = (p) => (p <= 0 ? "0%" : (p * 100 < 0.01 ? (p * 100).toFixed(4) : (p * 100).toFixed(2)) + "%");

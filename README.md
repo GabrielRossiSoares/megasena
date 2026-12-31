@@ -69,7 +69,7 @@ Abra no navegador: **http://localhost:3000**
 | 🔥 **Mapa de calor** | Visualização dos 60 números por frequência |
 | 📊 **Gráficos** | Frequência, soma por sorteio, par/ímpar |
 | 📋 **Histórico** | Últimos 50 resultados com scroll |
-| 📐 **Padrões** | Soma ideal, pares×ímpares, baixos×altos |
+| 📐 **Padrões** | Soma, pares×ímpares e baixos×altos como descrições históricas |
 | 🔐 **Conta privada** | Autenticação Supabase com isolamento por usuário (RLS) |
 | 🧮 **Desdobramentos** | Fechamento completo de 7 a 15 dezenas, custo e garantias |
 | 💰 **ROI** | Investimento, prêmios oficiais e resultado líquido |
@@ -78,16 +78,15 @@ Abra no navegador: **http://localhost:3000**
 
 ## 🧠 Como o jogo é sugerido
 
-A sugestão é calculada com um score composto:
+`public/lottery.js` compartilha a geração e a avaliação entre o navegador e `stats.js`.
 
-```
-score(n) = 50% × frequência_relativa + 50% × tempo_sem_aparecer
-```
+Cada estratégia prioriza dezenas usando frequência relativa à maior frequência da base e atraso relativo ao maior atraso atual. Os pesos de frequência/atraso são 50%/50% para Balanceada, 80%/20% para Quentes e 10%/90% para Frios. A seleção respeita seis inteiros distintos de 1 a 60, no máximo dois por faixa de dezena e de dois a quatro pares. Se duas estratégias coincidirem, uma dezena é substituída com a menor perda de prioridade possível, mantendo as restrições e gerando três jogos distintos de forma determinística.
 
-Depois aplica filtros:
-- ✅ No máximo 2 números por faixa de dezena (01–10, 11–20...)
-- ✅ Equilíbrio par/ímpar (máximo 4 de um tipo)
-- ✅ Soma resultante próxima do intervalo histórico ideal (150–210)
+O score de perfil vai de 0 a 100. Soma, paridade, distribuição por faixas, frequência, atraso e sequências recebem pesos 0,20/0,15/0,15/0,15/0,15/0,10, divididos pela soma 0,90. A faixa de soma 150–210 é apenas um critério descritivo; não é uma condição de validade nem torna uma combinação mais provável. A análise de jogos usa exatamente a mesma fórmula. Uma combinação já sorteada não recebe penalidade.
+
+**Esse score não é porcentagem nem previsão.** Cada combinação específica de seis dezenas tem chance de sena de 1 em 50.063.860 em um sorteio justo. Frequências observadas e atrasos descrevem o passado.
+
+O histórico salva IDs estáveis das estratégias. Para registros antigos, identifica os nomes, recalcula acertos pelas dezenas salvas e calcula cada média com seu próprio número de amostras válidas, preservando os jogos originais. Sugestões de um concurso já registradas não são sobrescritas.
 
 ---
 
