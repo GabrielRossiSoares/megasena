@@ -1,8 +1,9 @@
 {
   "generatedAt": "2026-12-28T14:26:34.200Z",
   "total": 3099,
-  "lastCheckedAt": "2026-12-28T14:40:28.547Z",
+  "lastCheckedAt": "2026-12-31T13:15:20.236Z",
   "latestConcurso": 3099,
+  "dataSource": "loterias-api",
   "results": [
     {
       "concurso": 3099,
